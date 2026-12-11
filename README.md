@@ -1,8 +1,8 @@
-# Updating project to work with TensorFlow 2.18
+# Updating the project to TensorFlow 2.22
 
-This repo is created as a fork of the [Customer Lifetime Value](https://github.com/google/lifetime_value) project from google. A pull request for these changes has been created. The changes in this repo enable the use of TensorFlow 2.18.
+This fork of the [Customer Lifetime Value](https://github.com/google/lifetime_value) project from Google uses TensorFlow 2.22.0. The original fork updates for TensorFlow 2.18 are listed below.
 
-The code has has been tested using the Ubuntu 24 operating system running Python 3.12 and the NVIDIA RTX A5000 graphics card.
+The GPU environment targets Ubuntu 24.04, Python 3.12, and an NVIDIA GPU. It was tested on an RTX A5000.
 
 ## List of changes
 
@@ -37,7 +37,7 @@ paramter is not the last, TensorFlow throws an error during the call to the *fit
 
 ### kaggle acquire valued shoppers challenge
 
-There are three notebooks in the folder *notebooks/kaggle_acquire_valued_shoppers_challenge*
+The folder *notebooks/kaggle_acquire_valued_shoppers_challenge* contains data preparation, classification and regression notebooks, separate held-out test variants, and a post-processing notebook.
 
 - **preprocess_data.ipynb** has the code for processing the raw transaction file
 to build company specific feature files. This code is repeated in the other two
@@ -103,26 +103,30 @@ A Deep Probabilistic Model for Customer Lifetime Value Prediction.
 
 ## Installation
 
-The easiest way is propably using pip:
+From the repository root, create a Python 3.12 virtual environment and install the pinned Linux GPU and notebook dependencies.
 
-```
-pip install -q git+https://github.com/seyedrezamirkhani/lifetime_value
-```
-
-If you are using a machine without admin rights, you can do:
-
-```
-pip install -q git+https://github.com/seyedrezamirkhani/lifetime_value --user
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
-If you are using [Google Colab](https://colab.research.google.com/), just add
-"!" to the beginning:
+To install with Conda, run `conda env create -f environment.yml` and activate `clv-google`. The Conda environment uses the same pip requirements.
 
-```
-!pip install -q git+https://github.com/seyedrezamirkhani/lifetime_value
+For CPU use, install the local package and the notebook dependencies with `python -m pip install -e '.[notebooks]'` in a fresh virtual environment.
+
+Run the unit tests from the repository root.
+
+```bash
+python -m unittest discover -s lifetime_value -p '*_test.py' -v
 ```
 
-Package works for python 3 only.
+To open the notebooks, start JupyterLab from the activated environment and choose the Lifetime Value kernel.
+
+```bash
+python -m ipykernel install --sys-prefix --name lifetime-value --display-name 'Python (Lifetime Value)'
+jupyter lab
+```
 
 ## Usage
 Package can be imported as
@@ -131,9 +135,9 @@ Package can be imported as
 import lifetime_value as ltv
 ```
 
-## notebooks
-The best way to learn how to use the package is probably by following one of the
-notebooks, and the recommended way of opening them is Google Colab.
+## Notebooks
+
+Use each notebook's directory as its working directory so that relative `tmp/` paths resolve correctly.
 
 ### [Kaggle Acquire Valued Shoppers Challenge Dataset](https://www.kaggle.com/c/acquire-valued-shoppers-challenge/data)
 
@@ -145,7 +149,7 @@ We download the transaction.csv (21GB) file from Kaggle server and prepare csv
 files for each of top 20 most common companies. Then we train a Keras model to
 predict customer's lifetime value and returning probability.
 
-The raw data is available [here](https://www.kaggle.com/c/acquire-valued-shoppers-challenge/data).
+For the automatic download, configure the [Kaggle CLI](https://github.com/Kaggle/kaggle-cli) and accept the [competition rules](https://www.kaggle.com/c/acquire-valued-shoppers-challenge/rules). You can also place an existing `transactions.csv`, `transactions.csv.gz`, or `acquire-valued-shoppers-challenge.zip` under `notebooks/kaggle_acquire_valued_shoppers_challenge/tmp/acquire-valued-shoppers-challenge/`.
 
 *   [Data preparation](./notebooks/kaggle_acquire_valued_shoppers_challenge/preprocess_data.ipynb)
 downloads kaggle data transaction.csv and preprocesses the top 20 most common
@@ -157,6 +161,11 @@ evaluates the results.
 *   [Classification](./notebooks/kaggle_acquire_valued_shoppers_challenge/classification.ipynb)
 trains a Keras classification linear/dnn model with specified loss function and
 evaluates the results.
+*   [Regression with test data](./notebooks/kaggle_acquire_valued_shoppers_challenge/regression_with_test_data.ipynb)
+and [classification with test data](./notebooks/kaggle_acquire_valued_shoppers_challenge/classification_with_test_data.ipynb)
+evaluate their models on a separate test split.
+*   [Post-processing](./notebooks/kaggle_acquire_valued_shoppers_challenge/post_processing.ipynb)
+formats the company CSVs produced by data preparation for downstream use.
 
 ### [KDD Cup 98](https://kdd.ics.uci.edu/databases/kddcup98/kddcup98.html)
 
