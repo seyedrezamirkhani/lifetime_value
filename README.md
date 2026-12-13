@@ -4,6 +4,12 @@ This fork of the [Customer Lifetime Value](https://github.com/google/lifetime_va
 
 The GPU environment targets Ubuntu 24.04, Python 3.12, and an NVIDIA GPU. It was tested on an RTX A5000.
 
+## Related implementations
+
+- Shared Keras 3 implementation with PyTorch and JAX backends. [lifetime-value-keras](https://github.com/seyedrezamirkhani/lifetime-value-keras)
+- Native PyTorch implementation with CPU and RTX A5000 benchmarks. [lifetime-value-pytorch](https://github.com/seyedrezamirkhani/lifetime-value-pytorch)
+- Native JAX implementation using Flax and Optax, with CPU and RTX A5000 benchmarks. [lifetime-value-jax](https://github.com/seyedrezamirkhani/lifetime-value-jax)
+
 ## List of changes
 
 - updated package name from sklearn to scikit-learn in Setup.py
@@ -184,6 +190,31 @@ The raw data is available [here](https://kdd.ics.uci.edu/databases/kddcup98/kddc
 
 *   [Regression](./notebooks/kdd_cup_98/regression.ipynb) trains regression models and
 makes comparisons on different methods.
+
+#### KDD checkpoint comparison
+
+The notebook trains on the official learning file and uses the labeled
+validation file for both early stopping and reporting. It restores the weights
+from the epoch with the lowest validation loss before predicting donations and
+computing calibration metrics. The results CSV records the training objective
+at the restored checkpoint, the final epoch's validation loss, and prediction
+MSE for either training objective.
+
+With the Lifetime Value kernel installed, run the following from
+`notebooks/kdd_cup_98/` using the activated environment.
+
+```bash
+CUDA_VISIBLE_DEVICES=-1 LTV_KDD_LOSS=mse LTV_KDD_SEED=123 \
+  LTV_KDD_OUTPUT_DIR=tmp/checkpoint-comparison/mse/seed-123 \
+  python -m nbconvert --to notebook --execute regression.ipynb \
+  --ExecutePreprocessor.kernel_name=lifetime-value \
+  --ExecutePreprocessor.timeout=3600 \
+  --output-dir=tmp/checkpoint-comparison/mse/seed-123
+```
+
+For the full comparison, run `mse` and `ziln` with seeds `123`, `124`, and `125`.
+Set a distinct output directory for each run to keep the notebook and metrics
+together.
 
 ## People
 Package is created and maintained by Xiaojing Wang, Tianqi Liu, and Jingang
